@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin - Olympiades de l'AG des 30ans</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+  <form id="gate">
+    <h1>🔒 ADMIN</h1>
+    <input id="pw" type="password" placeholder="Mot de passe" autocomplete="off" autofocus>
+    <button class="btn" type="submit">Entrer</button>
+    <div id="err"></div>
+  </form>
+
+  <div id="app" hidden>
+    <h1>🎮 PANNEAU ADMIN <span id="status" style="font-size:11px"></span></h1>
+    <div class="tabs">
+      <button class="btn active" data-tab="teams">⚔️ Équipes</button>
+      <button class="btn" data-tab="people">⭐ Joueurs</button>
+    </div>
+    <section id="tab-teams"></section>
+    <section id="tab-people" hidden>
+      <input class="search" id="search" type="search" placeholder="🔍 Chercher un joueur...">
+      <div id="people"></div>
+    </section>
+    <details class="danger">
+      <summary>Zone danger</summary>
+      <button class="btn minus" id="resetAll" style="width:100%">Remettre TOUS les scores à zéro</button>
+    </details>
+    <div id="undo" hidden><span></span><button class="btn ghost" id="undoBtn">↩ Annuler</button></div>
+  </div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
