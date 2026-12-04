@@ -7,6 +7,17 @@ const el = (tag, cls, text) => {
   return e;
 };
 
+// Texte d'un défi : le mot « Zenikanar » devient un lien vers l'avis de recherche.
+function fillText(node, text) {
+  text.split(/(Zenikanar)/).forEach((part) => {
+    if (part === 'Zenikanar') {
+      const a = el('a', 'ch-link', part);
+      a.href = 'wanted.html';
+      node.appendChild(a);
+    } else if (part) node.appendChild(document.createTextNode(part));
+  });
+}
+
 export const ptsLabel = (n) => `+${n} pt${n > 1 ? 's' : ''}`;
 
 // Trame de l'après-midi (statique, sans case à cocher)
@@ -31,7 +42,9 @@ export function renderChallengeList(container, status, flash = new Set()) {
     const row = el('div', 'ch-item' + (c.full ? ' full' : c.count ? ' started' : '') + (flash.has(c.id) ? ' flash' : ''));
     row.appendChild(el('div', 'ch-ic', c.full ? '✅' : c.count ? '🔶' : '⬜'));
     const body = el('div', 'ch-body');
-    body.appendChild(el('div', 'ch-txt', c.text));
+    const txt = el('div', 'ch-txt');
+    fillText(txt, c.text);
+    body.appendChild(txt);
     if (c.by.length) body.appendChild(el('div', 'ch-by', '✔ ' + c.by.join(', ')));
     row.appendChild(body);
     if (c.max !== 1) row.appendChild(el('div', 'ch-chip', c.max === null ? `×${c.count}` : `${c.count}/${c.max}`));
