@@ -1,4 +1,4 @@
-import { FIREBASE_CONFIG } from './firebase-config.js';
+import { FIREBASE_CONFIG } from './firebase-config.js?v=5';
 
 export const ADMIN_PASSWORD = 'schrou';
 export const TEAM_COLORS = ['#00f0ff', '#ff2bd6', '#ffe600', '#39ff14'];

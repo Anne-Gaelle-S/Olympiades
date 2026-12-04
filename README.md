@@ -47,3 +47,10 @@ Mets l'admin en favori sur ton téléphone ou ajoute-le à l'écran d'accueil.
 - `challenges.js` : la liste des défis (points, nombre de validations possibles) et le planning de l'après-midi. Tout s'y modifie.
 - Admin → onglet **🎯 Défis** : « Valider pour... », choisir le joueur, les points sont ajoutés et le défi coché. Un nom coché (✕) annule une validation.
 - `defis.html` : page pour les téléphones des invités (défis cochés + planning). L'écran projeté alterne tout seul entre le classement (25 s) et les défis/planning (15 s). Ajoute `?fixe` à l'adresse pour désactiver l'alternance, ou appuie sur Espace pour changer de vue.
+
+## ♻️ Cache du navigateur
+GitHub Pages fait garder les fichiers ~10 min aux navigateurs. Les fichiers sont donc chargés avec `?v=5`.
+Après une modification du code, remplace `?v=5` par `?v=6` (puis 7...) dans tous les `.js` et `.html` pour forcer le rechargement :
+```bash
+sed -i '' 's/?v=5/?v=6/g' *.js *.html
+```

@@ -1,6 +1,6 @@
-import { connect, normalize, TEAM_COLORS } from './app.js';
-import { challengeStatus, RULES, CHALLENGES } from './challenges.js';
-import { renderChallengeList, renderPlanning } from './views.js';
+import { connect, normalize, TEAM_COLORS } from './app.js?v=5';
+import { challengeStatus, RULES, CHALLENGES } from './challenges.js?v=5';
+import { renderChallengeList, renderPlanning } from './views.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 const teamsEl = $('#teams'), peopleEl = $('#people'), banner = $('#banner'), statusEl = $('#status');

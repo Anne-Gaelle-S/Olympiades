@@ -1,6 +1,6 @@
-import { connect, normalize, ADMIN_PASSWORD } from './app.js';
-import { challengeStatus, RULES } from './challenges.js';
-import { renderPlanning, ptsLabel } from './views.js';
+import { connect, normalize, ADMIN_PASSWORD } from './app.js?v=5';
+import { challengeStatus, RULES } from './challenges.js?v=5';
+import { renderPlanning, ptsLabel } from './views.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sign = (n) => (n > 0 ? '+' : '') + n;
