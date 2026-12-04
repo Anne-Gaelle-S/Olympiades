@@ -10,7 +10,7 @@ const viewA = $('#viewA'), viewB = $('#viewB');
 
 // ---------- Alternance classement / défis ----------
 const SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000;
-let viewTimer = null, current = 'A', mode = 'auto'; // mode piloté depuis l'admin : auto (alterné) | scores (fixe)
+let viewTimer = null, current = 'A', mode = 'auto'; // mode piloté depuis l'admin : auto (alterné) | scores | challenges (fixes)
 const FIXE = location.search.includes('fixe');
 function showView(v) {
   current = v;
@@ -155,7 +155,7 @@ function render(raw) {
   // Vue imposée depuis l'admin
   if (s.displayMode !== mode) {
     mode = s.displayMode;
-    if (mode === 'scores') showView('A');
+    if (mode === 'scores') showView('A'); else if (mode === 'challenges') showView('B');
     cycle();
   }
 

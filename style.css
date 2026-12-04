@@ -100,8 +100,8 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 4fr 6fr; ga
 body.admin .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-bottom: 2px; }
 .topbar .tabs { position: static; padding: 6px 0; }
 .screenctl { display: flex; align-items: center; gap: 6px; padding-top: 8px; }
-.screenctl span { font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; margin-right: 2px; }
-.screenctl .btn { flex: 1; min-height: 38px; font-size: 13px; padding: 6px 2px; --c: var(--pink); }
+.screenctl span { font-size: 13px; white-space: nowrap; color: var(--muted); font-family: system-ui, sans-serif; margin-right: 2px; }
+.screenctl .btn { flex: 1; min-height: 38px; font-size: 12px; line-height: 1.15; padding: 4px 2px; --c: var(--pink); }
 .screenctl .btn.on { background: var(--pink); color: #000; box-shadow: 0 0 12px var(--pink); }
 body.admin { max-width: 680px; margin: 0 auto; padding: 0 12px 110px; font-size: 16px; }
 .admin h1 { font-family: 'Press Start 2P', monospace; font-size: 15px; line-height: 1.5; padding: 16px 0 10px; text-shadow: 0 0 10px var(--neon); }
