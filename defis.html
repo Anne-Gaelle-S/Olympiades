@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Défis - Olympiades de l'AG des 30ans</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="guest">
+  <h1>🏅 DÉFIS &amp; PLANNING</h1>
+  <p class="rules" id="rules"></p>
+  <div class="tabs">
+    <button class="btn active" data-tab="challenges">🎯 Défis</button>
+    <button class="btn" data-tab="planning">📅 Planning</button>
+    <a class="btn ghost linkbtn" href="index.html">🏆 Scores</a>
+  </div>
+  <section id="tab-challenges">
+    <div id="progress" class="sub"></div>
+    <div id="challenges"></div>
+  </section>
+  <section id="tab-planning" hidden>
+    <p class="sub">Samedi après-midi : la trame des épreuves. Les points sont ajoutés pendant les épreuves.</p>
+    <div id="planning"></div>
+  </section>
+  <script type="module" src="guest.js"></script>
+</body>
+</html>

@@ -1,9 +1,32 @@
 import { connect, normalize, TEAM_COLORS } from './app.js';
+import { challengeStatus, RULES, CHALLENGES } from './challenges.js';
+import { renderChallengeList, renderPlanning } from './views.js';
 
 const $ = (s) => document.querySelector(s);
 const teamsEl = $('#teams'), peopleEl = $('#people'), banner = $('#banner'), statusEl = $('#status');
 const tNodes = {}, pNodes = {};
 let prev = null;
+const viewA = $('#viewA'), viewB = $('#viewB');
+
+// ---------- Alternance classement / défis ----------
+const SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000;
+let viewTimer = null, current = 'A';
+function showView(v) {
+  current = v;
+  viewA.hidden = v !== 'A';
+  viewB.hidden = v !== 'B';
+  const shown = v === 'A' ? viewA : viewB;
+  shown.classList.remove('fadein'); void shown.offsetWidth; shown.classList.add('fadein');
+}
+function cycle() {
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(() => { showView(current === 'A' ? 'B' : 'A'); cycle(); }, current === 'A' ? SHOW_SCORES_MS : SHOW_CHALLENGES_MS);
+}
+if (!location.search.includes('fixe')) cycle(); // ?fixe : pas d'alternance
+addEventListener('keydown', (e) => { if (e.key === ' ') { showView(current === 'A' ? 'B' : 'A'); cycle(); } });
+renderPlanning($('#planning'));
+const guestUrl = location.href.replace(/[^/]*$/, '').replace(/\?.*/, '') + 'defis.html';
+$('#ch-foot').textContent = `📌 ${RULES}   📱 ${guestUrl.replace(/^https?:\/\//, '')}`;
 
 const medal = (r) => ['🥇', '🥈', '🥉'][r - 1] || r;
 const sign = (n) => (n > 0 ? '+' : '') + n;
@@ -127,6 +150,21 @@ function render(raw) {
   const first = !prev;
   if (first) build(s);
 
+  // Un changement de score ramène le classement à l'écran pour voir les animations
+  const scoresChanged = !first && (s.teams.some((t, i) => t.score !== prev.teams[i].score) || s.people.some((p, i) => p.total !== prev.people[i].total));
+  if (scoresChanged && current !== 'A') { showView('A'); cycle(); }
+
+  // Défis
+  const status = challengeStatus(s.validations, s.people);
+  const flash = new Set();
+  if (prev) status.forEach((c) => { if (c.count > (prev.counts[c.id] || 0)) flash.add(c.id); });
+  renderChallengeList($('#challenges'), status, flash);
+  s.counts = Object.fromEntries(status.map((c) => [c.id, c.count]));
+  const prevKeys = new Set(prev ? prev.validations.map((v) => v.key) : []);
+  const newVals = prev ? s.validations.filter((v) => !prevKeys.has(v.key)) : [];
+  const valPts = {};
+  newVals.forEach((v) => { valPts[v.personId] = (valPts[v.personId] || 0) + v.pts; });
+
   const tSorted = [...s.teams].sort((a, b) => b.score - a.score || a.idx - b.idx);
   const pSorted = [...s.people].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'fr'));
   const tRanks = ranksOf(tSorted, 'score'), pRanks = ranksOf(pSorted, 'total');
@@ -169,8 +207,13 @@ function render(raw) {
       popup(n.el, dTot);
       if (dOwn) {
         if (dOwn > 0) { const [x, y] = centerOf(n.el); burst(x, y, Math.min(160, 25 + dOwn * 4), [TEAM_COLORS[p.teamIdx], ...PARTY]); }
-        announce(dOwn > 0 ? `🔥 ${p.name} ${sign(dOwn)} pts !` : `😱 ${p.name} ${sign(dOwn)} pts`, dOwn > 0 ? 'good' : 'bad');
+        const rest = dOwn - (valPts[p.id] || 0); // la part qui n'est pas un défi validé
+        if (rest) announce(rest > 0 ? `🔥 ${p.name} ${sign(rest)} pts !` : `😱 ${p.name} ${sign(rest)} pts`, rest > 0 ? 'good' : 'bad');
       }
+    });
+    newVals.forEach((v) => {
+      const p = s.people.find((x) => x.id === v.personId), c = CHALLENGES.find((x) => x.id === v.challengeId);
+      if (p && c) announce(`🎯 ${p.name} relève un défi ! ${sign(v.pts)} pts`, 'good');
     });
   }
   prev = s;

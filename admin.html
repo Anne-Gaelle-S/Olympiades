@@ -21,15 +21,32 @@
     <div class="tabs">
       <button class="btn active" data-tab="teams">⚔️ Équipes</button>
       <button class="btn" data-tab="people">⭐ Joueurs</button>
+      <button class="btn" data-tab="challenges">🎯 Défis</button>
+      <button class="btn" data-tab="planning">📅 Prog</button>
     </div>
     <section id="tab-teams"></section>
     <section id="tab-people" hidden>
       <input class="search" id="search" type="search" placeholder="🔍 Chercher un joueur...">
       <div id="people"></div>
     </section>
+    <section id="tab-challenges" hidden>
+      <p class="sub" id="rules"></p>
+      <div id="challenges"></div>
+    </section>
+    <section id="tab-planning" hidden>
+      <p class="sub">Trame de l'après-midi (rappel). Ajoute les points depuis les onglets Équipes et Joueurs.</p>
+      <div id="planning"></div>
+    </section>
+    <div id="picker" hidden>
+      <div class="picker-box">
+        <div class="picker-title"></div>
+        <div class="picker-body"></div>
+        <button class="btn ghost" id="pickerCancel" type="button" style="width:100%;margin-top:10px">Annuler</button>
+      </div>
+    </div>
     <details class="danger">
       <summary>Zone danger</summary>
-      <button class="btn minus" id="resetAll" style="width:100%">Remettre TOUS les scores à zéro</button>
+      <button class="btn minus" id="resetAll" style="width:100%">Remettre TOUS les scores et défis à zéro</button>
     </details>
     <div id="undo" hidden><span></span><button class="btn ghost" id="undoBtn">↩ Annuler</button></div>
   </div>

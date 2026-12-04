@@ -1,4 +1,6 @@
-import { connect, normalize, ADMIN_PASSWORD, TEAM_COLORS } from './app.js';
+import { connect, normalize, ADMIN_PASSWORD } from './app.js';
+import { challengeStatus, RULES } from './challenges.js';
+import { renderPlanning, ptsLabel } from './views.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sign = (n) => (n > 0 ? '+' : '') + n;
@@ -94,6 +96,77 @@ function build(s) {
   });
 }
 
+// ---------- Défis ----------
+const chRoot = () => $('#challenges');
+let statusList = [];
+
+function validate(ch, person) {
+  const cur = statusList.find((c) => c.id === ch.id);
+  if (cur?.full) return alert('Ce défi est déjà complet 😉');
+  const key = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const score = `people/${person.id}/score`, vpath = `validations/${key}`;
+  backend.apply([{ type: 'add', path: score, delta: ch.pts }, { type: 'set', path: vpath, value: { challengeId: ch.id, personId: person.id, pts: ch.pts, ts: Date.now() } }]);
+  pushUndo(`🎯 ${person.name} ${sign(ch.pts)} : ${ch.text.slice(0, 28)}…`, () => backend.apply([{ type: 'add', path: score, delta: -ch.pts }, { type: 'set', path: vpath, value: null }]));
+}
+
+function revoke(v, ch) {
+  const p = state.people.find((x) => x.id === v.personId);
+  if (!confirm(`Annuler la validation de ${p?.name} (${sign(v.pts)} pts) ?`)) return;
+  backend.apply([{ type: 'add', path: `people/${v.personId}/score`, delta: -v.pts }, { type: 'set', path: `validations/${v.key}`, value: null }]);
+}
+
+function openPicker(ch) {
+  const box = $('#picker');
+  $('.picker-title', box).textContent = `${ch.text} (${ptsLabel(ch.pts)})`;
+  const body = $('.picker-body', box);
+  body.textContent = '';
+  state.teams.forEach((t) => {
+    const title = document.createElement('div');
+    title.className = 'team-title'; title.style.setProperty('--c', t.color); title.textContent = t.name;
+    body.appendChild(title);
+    const g = document.createElement('div'); g.className = 'grid g3';
+    state.people.filter((p) => p.teamIdx === t.idx).forEach((p) => {
+      const b = btn(p.name, '', () => { box.hidden = true; validate(ch, p); });
+      b.style.setProperty('--c', t.color);
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+  });
+  box.hidden = false;
+}
+
+function renderChallenges() {
+  statusList = challengeStatus(state.validations, state.people);
+  const root = chRoot();
+  root.textContent = '';
+  [...statusList].sort((a, b) => a.full - b.full).forEach((c) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (c.full ? ' done' : '');
+    card.style.setProperty('--c', c.full ? '#39ff14' : c.count ? '#ffe600' : '#00f0ff');
+    const head = document.createElement('div'); head.className = 'head';
+    const info = document.createElement('div');
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.style.fontSize = '15px'; nm.textContent = (c.full ? '✅ ' : '') + c.text;
+    const sub = document.createElement('div'); sub.className = 'sub';
+    sub.textContent = `${ptsLabel(c.pts)} · ` + (c.max === null ? `répétable à l'infini (×${c.count})` : c.max === 1 ? 'unique' : `répétable : ${c.count}/${c.max}`);
+    info.append(nm, sub); head.appendChild(info); card.appendChild(head);
+    if (c.vals.length) {
+      const chips = document.createElement('div'); chips.className = 'chips';
+      c.vals.forEach((v) => {
+        const p = state.people.find((x) => x.id === v.personId);
+        const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'chip-btn';
+        chip.textContent = `${p?.name ?? '?'} ✕`;
+        chip.addEventListener('click', () => revoke(v, c));
+        chips.appendChild(chip);
+      });
+      card.appendChild(chips);
+    }
+    const b = btn(c.full ? 'Complet' : '✅ Valider pour...', 'plus', () => openPicker(c));
+    b.disabled = c.full; b.style.cssText = 'width:100%;margin-top:8px';
+    card.appendChild(b);
+    root.appendChild(card);
+  });
+}
+
 function render(raw) {
   state = normalize(raw);
   if (!built) { build(state); built = true; }
@@ -109,6 +182,7 @@ function render(raw) {
     e.sub.textContent = `perso ${p.own} + équipe ${p.teamScore}`;
     e.val.textContent = p.total;
   });
+  renderChallenges();
 }
 
 async function start() {
@@ -117,13 +191,16 @@ async function start() {
     const st = $('#status');
     st.textContent = backend.mode === 'local' ? '(démo locale)' : ok ? '🟢' : '🔴 hors ligne';
   });
+  $('#rules').textContent = '📌 ' + RULES;
+  renderPlanning($('#planning'));
+  $('#pickerCancel').addEventListener('click', () => { $('#picker').hidden = true; });
   backend.subscribe(render);
 
   document.querySelectorAll('.tabs .btn').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs .btn').forEach((x) => x.classList.toggle('active', x === b));
-    $('#tab-teams').hidden = b.dataset.tab !== 'teams';
-    $('#tab-people').hidden = b.dataset.tab !== 'people';
+    ['teams', 'people', 'challenges', 'planning'].forEach((n) => { $('#tab-' + n).hidden = b.dataset.tab !== n; });
   }));
+  document.querySelector(`.tabs [data-tab="${location.hash.replace('#onglet-', '')}"]`)?.click(); // admin.html#onglet-challenges ouvre l'onglet
   $('#search').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
     Object.values(pEls).forEach((p) => { p.card.hidden = q && !p.card.dataset.name.includes(q); });
@@ -133,6 +210,7 @@ async function start() {
     const o = {};
     state.teams.forEach((t) => { o[`teams/${t.id}/score`] = 0; });
     state.people.forEach((p) => { o[`people/${p.id}/score`] = 0; });
+    o.validations = null; // efface aussi les défis validés
     backend.multiSet(o);
     history.length = 0; showUndo();
   });

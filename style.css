@@ -128,3 +128,49 @@ body.admin { max-width: 680px; margin: 0 auto; padding: 0 12px 110px; font-size:
 #undo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #120a33; border-top: 2px solid var(--pink); font-size: 14px; }
 #undo span { flex: 1; max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #err { color: var(--bad); min-height: 20px; }
+
+/* ================= DÉFIS & PLANNING (partagé) ================= */
+.ch-item, .plan-item { --fs: 16px; font-size: var(--fs); display: flex; align-items: center; gap: .7em; padding: .6em .8em; margin-bottom: .5em; border: 2px solid rgba(0, 240, 255, .35); border-radius: 12px; background: rgba(10, 5, 30, .6); break-inside: avoid; font-family: system-ui, sans-serif; }
+.ch-ic, .plan-ic { font-size: 1.5em; }
+.ch-body, .plan-body { flex: 1; min-width: 0; }
+.ch-txt, .plan-title { font-weight: 700; line-height: 1.25; }
+.ch-by { font-size: .8em; color: var(--good); margin-top: .2em; }
+.plan-line { font-size: .9em; color: var(--muted); margin-top: .2em; }
+.ch-pts { font-family: 'Orbitron', sans-serif; font-weight: 900; color: var(--good); text-shadow: 0 0 8px var(--good); white-space: nowrap; }
+.ch-chip { font-family: 'Orbitron', sans-serif; font-size: .85em; font-weight: 800; padding: .25em .6em; border-radius: 99px; background: rgba(255, 230, 0, .15); color: #ffe600; border: 1px solid #ffe600; white-space: nowrap; }
+.ch-item.started { border-color: #ffe600; }
+.ch-item.full { border-color: var(--good); opacity: .5; }
+.ch-item.full .ch-txt { text-decoration: line-through; }
+.plan-item { border-color: rgba(255, 43, 214, .5); }
+.plan-n { font-family: 'Press Start 2P', monospace; font-size: .7em; color: var(--pink); }
+.ch-item.flash { animation: flashUp 1.6s ease-out; }
+
+/* ----- vue défis sur l'écran projeté ----- */
+#viewB { flex: 1; min-height: 0; display: grid; grid-template-columns: 4fr 6fr; gap: 2vw; padding: 0 2vw 2vh; }
+#viewA.fadein, #viewB.fadein { animation: fadeIn .6s ease-out; }
+@keyframes fadeIn { from { opacity: 0; scale: .98; } to { opacity: 1; scale: 1; } }
+#viewB .plan-list, #viewB .ch-cols { flex: 1; min-height: 0; overflow: hidden; --fs: 1.9vh; }
+#viewB .plan-list { display: flex; flex-direction: column; justify-content: space-around; }
+#viewB .plan-item { --fs: 2.2vh; margin: 0; }
+#viewB .ch-cols { columns: 2; column-gap: 1vw; }
+#viewB .ch-item { --fs: 1.65vh; }
+#ch-foot { margin-top: 1vh; font-size: 1.4vh; color: var(--muted); text-align: center; font-family: system-ui, sans-serif; }
+
+/* ----- page invités (téléphone) ----- */
+body.guest { max-width: 680px; margin: 0 auto; padding: 0 12px 40px; }
+.guest h1 { font-family: 'Press Start 2P', monospace; font-size: 15px; line-height: 1.5; padding: 16px 0 6px; text-shadow: 0 0 10px var(--neon); }
+.rules { font-size: 13px; color: var(--muted); margin-bottom: 4px; font-family: system-ui, sans-serif; }
+.sub { font-size: 13px; color: var(--muted); margin: 6px 0 10px; font-family: system-ui, sans-serif; }
+.linkbtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex: 0 0 auto; padding: 0 14px; }
+.guest .ch-item, .admin .plan-item { --fs: 15px; }
+
+/* ----- admin : défis ----- */
+.tabs .btn { font-size: 13px; padding: 10px 2px; }
+.card.done { opacity: .6; }
+.btn:disabled { opacity: .5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--good); background: rgba(57, 255, 20, .1); color: #fff; }
+.grid.g3 { grid-template-columns: repeat(3, 1fr); }
+#picker { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .8); display: flex; align-items: flex-end; justify-content: center; }
+.picker-box { width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; background: #120a33; border-top: 3px solid var(--neon); border-radius: 18px 18px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+.picker-title { font-weight: 800; margin-bottom: 4px; line-height: 1.3; }

@@ -36,7 +36,10 @@ export function normalize(raw) {
     const own = Number(raw?.people?.[id]?.score) || 0;
     return { id, name: base.name, teamIdx: base.team, own, teamScore: teams[base.team].score, total: own + teams[base.team].score };
   });
-  return { teams, people };
+  const validations = Object.entries(raw?.validations || {})
+    .map(([key, v]) => ({ key, challengeId: v.challengeId, personId: v.personId, pts: Number(v.pts) || 0, ts: Number(v.ts) || 0 }))
+    .sort((a, b) => a.ts - b.ts);
+  return { teams, people, validations };
 }
 
 const hasFirebase = () => /^https:\/\//.test(FIREBASE_CONFIG.databaseURL || '');
@@ -64,6 +67,8 @@ async function firebaseBackend() {
     add: (path, delta) => update(root, { [path]: increment(delta) }),
     set: (path, value) => update(root, { [path]: value }),
     multiSet: (obj) => update(root, obj),
+    // Plusieurs écritures en une seule opération atomique : {type:'add',path,delta} | {type:'set',path,value} (value:null = supprimer)
+    apply: (ops) => update(root, Object.fromEntries(ops.map((op) => [op.path, op.type === 'add' ? increment(op.delta) : op.value]))),
   };
 }
 
@@ -77,7 +82,7 @@ function localBackend() {
     const keys = path.split('/');
     let cur = o;
     keys.slice(0, -1).forEach((k) => { cur = cur[k] ??= {}; });
-    cur[keys.at(-1)] = val;
+    if (val === null) delete cur[keys.at(-1)]; else cur[keys.at(-1)] = val;
   };
   const getPath = (o, path) => path.split('/').reduce((c, k) => c?.[k], o);
   const save = (s) => { localStorage.setItem(KEY, JSON.stringify(s)); emit(); };
@@ -89,11 +94,16 @@ function localBackend() {
     async add(path, delta) { const s = load(); setPath(s, path, (Number(getPath(s, path)) || 0) + delta); save(s); },
     async set(path, value) { const s = load(); setPath(s, path, value); save(s); },
     async multiSet(obj) { const s = load(); Object.entries(obj).forEach(([p, v]) => setPath(s, p, v)); save(s); },
+    async apply(ops) {
+      const s = load();
+      ops.forEach((op) => setPath(s, op.path, op.type === 'add' ? (Number(getPath(s, op.path)) || 0) + op.delta : op.value));
+      save(s);
+    },
   };
 }
 
 export async function connect() {
-  if (hasFirebase()) {
+  if (hasFirebase() && !location.search.includes('local')) { // ?local : force le mode démo
     try { return await firebaseBackend(); } catch (e) { console.error('Firebase KO, bascule en local', e); }
   }
   return localBackend();

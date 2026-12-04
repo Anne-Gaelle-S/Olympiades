@@ -42,3 +42,8 @@ Mets l'admin en favori sur ton téléphone ou ajoute-le à l'écran d'accueil.
 - Une erreur de clic ? Le bouton **↩ Annuler** en bas de l'admin annule la dernière action.
 - Fais un test complet la veille, puis « Zone danger → Remettre à zéro » avant le début.
 - Écran projeté : mets le navigateur en plein écran (F11) et branche l'ordi sur le courant.
+
+## 🎯 Défis & planning
+- `challenges.js` : la liste des défis (points, nombre de validations possibles) et le planning de l'après-midi. Tout s'y modifie.
+- Admin → onglet **🎯 Défis** : « Valider pour... », choisir le joueur, les points sont ajoutés et le défi coché. Un nom coché (✕) annule une validation.
+- `defis.html` : page pour les téléphones des invités (défis cochés + planning). L'écran projeté alterne tout seul entre le classement (25 s) et les défis/planning (15 s). Ajoute `?fixe` à l'adresse pour désactiver l'alternance, ou appuie sur Espace pour changer de vue.
