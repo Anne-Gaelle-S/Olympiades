@@ -10,7 +10,8 @@ const viewA = $('#viewA'), viewB = $('#viewB');
 
 // ---------- Alternance classement / défis ----------
 const SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000;
-let viewTimer = null, current = 'A';
+let viewTimer = null, current = 'A', mode = 'auto'; // mode piloté depuis l'admin : auto | scores | challenges
+const FIXE = location.search.includes('fixe');
 function showView(v) {
   current = v;
   viewA.hidden = v !== 'A';
@@ -20,9 +21,10 @@ function showView(v) {
 }
 function cycle() {
   clearTimeout(viewTimer);
+  if (mode !== 'auto' || FIXE) return;
   viewTimer = setTimeout(() => { showView(current === 'A' ? 'B' : 'A'); cycle(); }, current === 'A' ? SHOW_SCORES_MS : SHOW_CHALLENGES_MS);
 }
-if (!location.search.includes('fixe')) cycle(); // ?fixe : pas d'alternance
+cycle(); // ?fixe : pas d'alternance
 addEventListener('keydown', (e) => { if (e.key === ' ') { showView(current === 'A' ? 'B' : 'A'); cycle(); } });
 renderPlanning($('#planning'));
 const guestUrl = location.href.replace(/[^/]*$/, '').replace(/\?.*/, '') + 'defis.html';
@@ -150,9 +152,16 @@ function render(raw) {
   const first = !prev;
   if (first) build(s);
 
-  // Un changement de score ramène le classement à l'écran pour voir les animations
+  // Vue imposée depuis l'admin
+  if (s.displayMode !== mode) {
+    mode = s.displayMode;
+    if (mode === 'scores') showView('A'); else if (mode === 'challenges') showView('B');
+    cycle();
+  }
+
+  // Un changement de score ramène le classement à l'écran (en mode auto seulement)
   const scoresChanged = !first && (s.teams.some((t, i) => t.score !== prev.teams[i].score) || s.people.some((p, i) => p.total !== prev.people[i].total));
-  if (scoresChanged && current !== 'A') { showView('A'); cycle(); }
+  if (scoresChanged && mode === 'auto' && current !== 'A') { showView('A'); cycle(); }
 
   // Défis
   const status = challengeStatus(s.validations, s.people);
@@ -196,7 +205,7 @@ function render(raw) {
       const n = tNodes[t.id];
       restart(n.el, d > 0 ? 'upT' : 'down');
       popup(n.el, d);
-      if (d > 0) { const [x, y] = centerOf(n.el); burst(x, y, 90 + d * 4, [t.color, '#ffffff', '#ffe600']); }
+      if (d > 0 && current === 'A') { const [x, y] = centerOf(n.el); burst(x, y, 90 + d * 4, [t.color, '#ffffff', '#ffe600']); }
       announce(d > 0 ? `🚀 ${t.name} ${sign(d)} pts !` : `💥 ${t.name} ${sign(d)} pts...`, d > 0 ? 'good' : 'bad');
     });
     s.people.forEach((p, i) => {
@@ -206,7 +215,7 @@ function render(raw) {
       restart(n.el, dTot > 0 ? 'up' : 'down');
       popup(n.el, dTot);
       if (dOwn) {
-        if (dOwn > 0) { const [x, y] = centerOf(n.el); burst(x, y, Math.min(160, 25 + dOwn * 4), [TEAM_COLORS[p.teamIdx], ...PARTY]); }
+        if (dOwn > 0 && current === 'A') { const [x, y] = centerOf(n.el); burst(x, y, Math.min(160, 25 + dOwn * 4), [TEAM_COLORS[p.teamIdx], ...PARTY]); }
         const rest = dOwn - (valPts[p.id] || 0); // la part qui n'est pas un défi validé
         if (rest) announce(rest > 0 ? `🔥 ${p.name} ${sign(rest)} pts !` : `😱 ${p.name} ${sign(rest)} pts`, rest > 0 ? 'good' : 'bad');
       }

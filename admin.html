@@ -18,11 +18,19 @@
 
   <div id="app" hidden>
     <h1>🎮 PANNEAU ADMIN <span id="status" style="font-size:11px"></span></h1>
+    <div class="topbar">
+    <div class="screenctl">
+      <span>📺 Écran</span>
+      <button class="btn" data-mode="auto" type="button">🔄 Auto</button>
+      <button class="btn" data-mode="scores" type="button">🏆 Scores</button>
+      <button class="btn" data-mode="challenges" type="button">🎯 Défis</button>
+    </div>
     <div class="tabs">
       <button class="btn active" data-tab="teams">⚔️ Équipes</button>
       <button class="btn" data-tab="people">⭐ Joueurs</button>
       <button class="btn" data-tab="challenges">🎯 Défis</button>
       <button class="btn" data-tab="planning">📅 Prog</button>
+    </div>
     </div>
     <section id="tab-teams"></section>
     <section id="tab-people" hidden>

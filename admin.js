@@ -183,6 +183,7 @@ function render(raw) {
     e.val.textContent = p.total;
   });
   renderChallenges();
+  document.querySelectorAll('.screenctl [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.displayMode));
 }
 
 async function start() {
@@ -191,6 +192,7 @@ async function start() {
     const st = $('#status');
     st.textContent = backend.mode === 'local' ? '(démo locale)' : ok ? '🟢' : '🔴 hors ligne';
   });
+  document.querySelectorAll('.screenctl [data-mode]').forEach((b) => b.addEventListener('click', () => backend.set('display/mode', b.dataset.mode)));
   $('#rules').textContent = '📌 ' + RULES;
   renderPlanning($('#planning'));
   $('#pickerCancel').addEventListener('click', () => { $('#picker').hidden = true; });

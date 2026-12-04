@@ -39,7 +39,9 @@ export function normalize(raw) {
   const validations = Object.entries(raw?.validations || {})
     .map(([key, v]) => ({ key, challengeId: v.challengeId, personId: v.personId, pts: Number(v.pts) || 0, ts: Number(v.ts) || 0 }))
     .sort((a, b) => a.ts - b.ts);
-  return { teams, people, validations };
+  const mode = raw?.display?.mode;
+  const displayMode = ['scores', 'challenges'].includes(mode) ? mode : 'auto'; // vue de l'écran projeté
+  return { teams, people, validations, displayMode };
 }
 
 const hasFirebase = () => /^https:\/\//.test(FIREBASE_CONFIG.databaseURL || '');
