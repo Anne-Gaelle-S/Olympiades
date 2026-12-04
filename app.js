@@ -39,8 +39,7 @@ export function normalize(raw) {
   const validations = Object.entries(raw?.validations || {})
     .map(([key, v]) => ({ key, challengeId: v.challengeId, personId: v.personId, pts: Number(v.pts) || 0, ts: Number(v.ts) || 0 }))
     .sort((a, b) => a.ts - b.ts);
-  const mode = raw?.display?.mode;
-  const displayMode = ['scores', 'challenges'].includes(mode) ? mode : 'auto'; // vue de l'écran projeté
+  const displayMode = raw?.display?.mode === 'scores' ? 'scores' : 'auto'; // vue de l'écran projeté : scores fixe ou alternance
   return { teams, people, validations, displayMode };
 }
 
