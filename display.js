@@ -1,31 +1,32 @@
-import { connect, normalize, TEAM_COLORS } from './app.js?v=6';
-import { challengeStatus, RULES, CHALLENGES } from './challenges.js?v=6';
-import { renderChallengeList, renderPlanning } from './views.js?v=6';
+import { connect, normalize, TEAM_COLORS } from './app.js?v=7';
+import { challengeStatus, RULES, CHALLENGES } from './challenges.js?v=7';
+import { renderChallengeList, renderPlanning } from './views.js?v=7';
 
 const $ = (s) => document.querySelector(s);
 const teamsEl = $('#teams'), peopleEl = $('#people'), banner = $('#banner'), statusEl = $('#status');
 const tNodes = {}, pNodes = {};
 let prev = null;
-const viewA = $('#viewA'), viewB = $('#viewB');
+const viewA = $('#viewA'), viewB = $('#viewB'), viewC = $('#viewC');
+const VIEWS = { A: viewA, B: viewB, C: viewC }, ORDER = ['A', 'B', 'C']; // classement, défis+planning, avis de recherche
 
 // ---------- Alternance classement / défis ----------
-let SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000; // réglables depuis l'admin
+let SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000, SHOW_WANTED_MS = 10000; // réglables depuis l'admin
 let viewTimer = null, current = 'A', mode = 'auto'; // mode piloté depuis l'admin : auto (alterné) | scores | challenges (fixes)
 const FIXE = location.search.includes('fixe');
 function showView(v) {
   current = v;
-  viewA.hidden = v !== 'A';
-  viewB.hidden = v !== 'B';
-  const shown = v === 'A' ? viewA : viewB;
+  Object.entries(VIEWS).forEach(([k, el]) => { el.hidden = k !== v; });
+  const shown = VIEWS[v];
   shown.classList.remove('fadein'); void shown.offsetWidth; shown.classList.add('fadein');
 }
+const nextView = () => ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
 function cycle() {
   clearTimeout(viewTimer);
   if (mode !== 'auto' || FIXE) return;
-  viewTimer = setTimeout(() => { showView(current === 'A' ? 'B' : 'A'); cycle(); }, current === 'A' ? SHOW_SCORES_MS : SHOW_CHALLENGES_MS);
+  viewTimer = setTimeout(() => { showView(nextView()); cycle(); }, { A: SHOW_SCORES_MS, B: SHOW_CHALLENGES_MS, C: SHOW_WANTED_MS }[current]);
 }
 cycle(); // ?fixe : pas d'alternance
-addEventListener('keydown', (e) => { if (e.key === ' ') { showView(current === 'A' ? 'B' : 'A'); cycle(); } });
+addEventListener('keydown', (e) => { if (e.key === ' ') { showView(nextView()); cycle(); } });
 renderPlanning($('#planning'));
 const guestUrl = location.href.replace(/[^/]*$/, '').replace(/\?.*/, '') + 'defis.html';
 $('#ch-foot').textContent = `📌 ${RULES}   📱 ${guestUrl.replace(/^https?:\/\//, '')}`;
@@ -153,8 +154,8 @@ function render(raw) {
   if (first) build(s);
 
   // Durées de l'alternance réglées depuis l'admin
-  if (s.scoresSec * 1000 !== SHOW_SCORES_MS || s.challengesSec * 1000 !== SHOW_CHALLENGES_MS) {
-    SHOW_SCORES_MS = s.scoresSec * 1000; SHOW_CHALLENGES_MS = s.challengesSec * 1000;
+  if (s.scoresSec * 1000 !== SHOW_SCORES_MS || s.challengesSec * 1000 !== SHOW_CHALLENGES_MS || s.wantedSec * 1000 !== SHOW_WANTED_MS) {
+    SHOW_SCORES_MS = s.scoresSec * 1000; SHOW_CHALLENGES_MS = s.challengesSec * 1000; SHOW_WANTED_MS = s.wantedSec * 1000;
     cycle();
   }
 

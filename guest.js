@@ -1,6 +1,6 @@
-import { connect, normalize } from './app.js?v=6';
-import { challengeStatus, RULES } from './challenges.js?v=6';
-import { renderChallengeList, renderPlanning } from './views.js?v=6';
+import { connect, normalize } from './app.js?v=7';
+import { challengeStatus, RULES } from './challenges.js?v=7';
+import { renderChallengeList, renderPlanning } from './views.js?v=7';
 
 const $ = (s) => document.querySelector(s);
 $('#rules').textContent = '📌 ' + RULES;

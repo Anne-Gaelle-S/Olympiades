@@ -49,8 +49,8 @@ Mets l'admin en favori sur ton téléphone ou ajoute-le à l'écran d'accueil.
 - `defis.html` : page pour les téléphones des invités (défis cochés + planning). L'écran projeté alterne tout seul entre le classement (25 s) et les défis/planning (15 s). Ajoute `?fixe` à l'adresse pour désactiver l'alternance, ou appuie sur Espace pour changer de vue.
 
 ## ♻️ Cache du navigateur
-GitHub Pages fait garder les fichiers ~10 min aux navigateurs. Les fichiers sont donc chargés avec un numéro de version (`?v=6`).
-Après une modification du code, incrémente ce numéro dans tous les `.js` et `.html` pour forcer le rechargement, par exemple de 6 à 7 :
+GitHub Pages fait garder les fichiers ~10 min aux navigateurs. Les fichiers sont donc chargés avec un numéro de version (`?v=7`).
+Après une modification du code, incrémente ce numéro dans tous les `.js` et `.html` pour forcer le rechargement, par exemple de 7 à 8 :
 ```bash
-sed -i '' 's/?v=6/?v=7/g' *.js *.html
+sed -i '' 's/?v=7/?v=8/g' *.js *.html
 ```

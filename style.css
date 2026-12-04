@@ -160,6 +160,8 @@ body.admin { max-width: 680px; margin: 0 auto; padding: 0 12px 110px; font-size:
 #viewB .plan-item { --fs: 2.2vh; margin: 0; }
 #viewB .ch-cols { columns: 2; column-gap: 1vw; }
 #viewB .ch-item { --fs: 1.65vh; }
+#viewC { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 2vw 2vh; }
+#viewC img { height: 100%; max-width: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 0 60px rgba(255, 190, 90, .4), 0 10px 40px #000; }
 #ch-foot { margin-top: 1vh; font-size: 1.4vh; color: var(--muted); text-align: center; font-family: system-ui, sans-serif; }
 
 /* ----- page invités (téléphone) ----- */

@@ -1,6 +1,6 @@
-import { connect, normalize, ADMIN_PASSWORD } from './app.js?v=6';
-import { challengeStatus, RULES } from './challenges.js?v=6';
-import { renderPlanning, ptsLabel } from './views.js?v=6';
+import { connect, normalize, ADMIN_PASSWORD } from './app.js?v=7';
+import { challengeStatus, RULES } from './challenges.js?v=7';
+import { renderPlanning, ptsLabel } from './views.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sign = (n) => (n > 0 ? '+' : '') + n;
@@ -183,7 +183,7 @@ function render(raw) {
     e.val.textContent = p.total;
   });
   renderChallenges();
-  [['scoresSec', state.scoresSec], ['challengesSec', state.challengesSec]].forEach(([id, v]) => { const i = $('#' + id); if (document.activeElement !== i) i.value = v; });
+  [['scoresSec', state.scoresSec], ['challengesSec', state.challengesSec], ['wantedSec', state.wantedSec]].forEach(([id, v]) => { const i = $('#' + id); if (document.activeElement !== i) i.value = v; });
   document.querySelectorAll('.screenctl [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.displayMode));
 }
 
@@ -194,7 +194,7 @@ async function start() {
     st.textContent = backend.mode === 'local' ? '(démo locale)' : ok ? '🟢' : '🔴 hors ligne';
   });
   document.querySelectorAll('.screenctl [data-mode]').forEach((b) => b.addEventListener('click', () => backend.set('display/mode', b.dataset.mode)));
-  ['scoresSec', 'challengesSec'].forEach((id) => $('#' + id).addEventListener('change', (e) => {
+  ['scoresSec', 'challengesSec', 'wantedSec'].forEach((id) => $('#' + id).addEventListener('change', (e) => {
     const v = Math.min(300, Math.max(5, parseInt(e.target.value, 10) || 0));
     e.target.value = v;
     backend.set('display/' + id, v);

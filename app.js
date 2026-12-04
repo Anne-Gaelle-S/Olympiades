@@ -1,4 +1,4 @@
-import { FIREBASE_CONFIG } from './firebase-config.js?v=6';
+import { FIREBASE_CONFIG } from './firebase-config.js?v=7';
 
 export const ADMIN_PASSWORD = 'schrou';
 export const TEAM_COLORS = ['#00f0ff', '#ff2bd6', '#ffe600', '#39ff14'];
@@ -42,8 +42,8 @@ export function normalize(raw) {
   const m = raw?.display?.mode;
   const displayMode = m === 'scores' || m === 'challenges' ? m : 'auto'; // vue de l'écran projeté : scores fixe, défis fixe ou alternance
   const sec = (v, def) => Math.min(300, Math.max(5, Math.round(Number(v)) || def));
-  const scoresSec = sec(raw?.display?.scoresSec, 25), challengesSec = sec(raw?.display?.challengesSec, 15); // durées de l'alternance
-  return { teams, people, validations, displayMode, scoresSec, challengesSec };
+  const scoresSec = sec(raw?.display?.scoresSec, 25), challengesSec = sec(raw?.display?.challengesSec, 15), wantedSec = sec(raw?.display?.wantedSec, 10); // durées de l'alternance
+  return { teams, people, validations, displayMode, scoresSec, challengesSec, wantedSec };
 }
 
 const hasFirebase = () => /^https:\/\//.test(FIREBASE_CONFIG.databaseURL || '');
