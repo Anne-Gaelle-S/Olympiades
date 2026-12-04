@@ -1,6 +1,6 @@
-import { connect, normalize, TEAM_COLORS } from './app.js?v=5';
-import { challengeStatus, RULES, CHALLENGES } from './challenges.js?v=5';
-import { renderChallengeList, renderPlanning } from './views.js?v=5';
+import { connect, normalize, TEAM_COLORS } from './app.js?v=6';
+import { challengeStatus, RULES, CHALLENGES } from './challenges.js?v=6';
+import { renderChallengeList, renderPlanning } from './views.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 const teamsEl = $('#teams'), peopleEl = $('#people'), banner = $('#banner'), statusEl = $('#status');
@@ -9,7 +9,7 @@ let prev = null;
 const viewA = $('#viewA'), viewB = $('#viewB');
 
 // ---------- Alternance classement / défis ----------
-const SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000;
+let SHOW_SCORES_MS = 25000, SHOW_CHALLENGES_MS = 15000; // réglables depuis l'admin
 let viewTimer = null, current = 'A', mode = 'auto'; // mode piloté depuis l'admin : auto (alterné) | scores | challenges (fixes)
 const FIXE = location.search.includes('fixe');
 function showView(v) {
@@ -151,6 +151,12 @@ function render(raw) {
   const s = normalize(raw);
   const first = !prev;
   if (first) build(s);
+
+  // Durées de l'alternance réglées depuis l'admin
+  if (s.scoresSec * 1000 !== SHOW_SCORES_MS || s.challengesSec * 1000 !== SHOW_CHALLENGES_MS) {
+    SHOW_SCORES_MS = s.scoresSec * 1000; SHOW_CHALLENGES_MS = s.challengesSec * 1000;
+    cycle();
+  }
 
   // Vue imposée depuis l'admin
   if (s.displayMode !== mode) {

@@ -172,6 +172,11 @@ body.guest { max-width: 680px; margin: 0 auto; padding: 0 12px 40px; }
 
 /* ----- admin : défis ----- */
 .tabs .btn { font-size: 13px; padding: 10px 2px; }
+.durations { margin: 4px 0 10px; font-size: 14px; color: var(--muted); font-family: system-ui, sans-serif; }
+.durations summary { cursor: pointer; padding: 6px 0; }
+.durrow { display: flex; gap: 12px; padding: 6px 0; }
+.durrow label { flex: 1; display: flex; align-items: center; gap: 6px; color: var(--text); }
+.durrow input { width: 100%; min-width: 0; padding: 10px; border-radius: 10px; border: 2px solid var(--pink); background: #120a33; color: #fff; font: inherit; font-size: 18px; text-align: center; }
 .card.done { opacity: .6; }
 .btn:disabled { opacity: .5; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
