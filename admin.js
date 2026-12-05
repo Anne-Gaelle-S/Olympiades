@@ -1,6 +1,6 @@
-import { connect, normalize, ADMIN_PASSWORD } from './app.js?v=7';
-import { challengeStatus, RULES } from './challenges.js?v=7';
-import { renderPlanning, ptsLabel } from './views.js?v=7';
+import { connect, normalize, ADMIN_PASSWORD } from './app.js?v=8';
+import { challengeStatus, RULES } from './challenges.js?v=8';
+import { renderPlanning, ptsLabel } from './views.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sign = (n) => (n > 0 ? '+' : '') + n;
@@ -136,7 +136,7 @@ function openPicker(ch) {
 }
 
 function renderChallenges() {
-  statusList = challengeStatus(state.validations, state.people);
+  statusList = challengeStatus(state.validations, state.people, state.custom);
   const root = chRoot();
   root.textContent = '';
   [...statusList].sort((a, b) => a.full - b.full).forEach((c) => {
@@ -163,6 +163,11 @@ function renderChallenges() {
     const b = btn(c.full ? 'Complet' : '✅ Valider pour...', 'plus', () => openPicker(c));
     b.disabled = c.full; b.style.cssText = 'width:100%;margin-top:8px';
     card.appendChild(b);
+    if (c.custom && c.count === 0) {
+      const del = btn('🗑 Supprimer ce défi', 'ghost', () => { if (confirm(`Supprimer « ${c.text} » ?`)) backend.set(`customChallenges/${c.key}`, null); });
+      del.style.cssText = 'width:100%;margin-top:8px';
+      card.appendChild(del);
+    }
     root.appendChild(card);
   });
 }
@@ -199,6 +204,20 @@ async function start() {
     e.target.value = v;
     backend.set('display/' + id, v);
   }));
+  $('#chInf').addEventListener('change', (e) => { $('#chMax').disabled = e.target.checked; });
+  $('#addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('#chText').value.trim();
+    const pts = parseInt($('#chPts').value, 10);
+    const inf = $('#chInf').checked;
+    const max = inf ? 0 : parseInt($('#chMax').value, 10); // 0 = à l'infini
+    if (!text || !(pts > 0) || (!inf && !(max > 0))) return alert('Remplis l\'intitulé, les points et le nombre de répétitions.');
+    const path = 'customChallenges/' + 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    backend.set(path, { text, pts, max, ts: Date.now() });
+    pushUndo(`➕ Défi ajouté : ${text.slice(0, 30)}`, () => backend.set(path, null));
+    e.target.reset(); $('#chMax').disabled = false;
+    $('#addch') && ($('#addch').open = false);
+  });
   $('#rules').textContent = '📌 ' + RULES;
   renderPlanning($('#planning'));
   $('#pickerCancel').addEventListener('click', () => { $('#picker').hidden = true; });

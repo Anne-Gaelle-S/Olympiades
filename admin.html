@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Admin - Olympiades de l'AG des 30ans</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body class="admin">
   <form id="gate">
@@ -47,6 +47,18 @@
     </section>
     <section id="tab-challenges" hidden>
       <p class="sub" id="rules"></p>
+      <details class="durations addch" id="addch">
+        <summary>➕ Ajouter un défi</summary>
+        <form id="addForm">
+          <input id="chText" type="text" maxlength="160" placeholder="Intitulé du défi" required>
+          <div class="durrow">
+            <label>Points <input id="chPts" type="number" inputmode="numeric" min="1" max="999" value="5" required></label>
+            <label>Répétitions <input id="chMax" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
+          </div>
+          <label class="inf"><input type="checkbox" id="chInf"> ♾️ À l'infini</label>
+          <button class="btn plus" type="submit" style="width:100%">Ajouter le défi</button>
+        </form>
+      </details>
       <div id="challenges"></div>
     </section>
     <section id="tab-planning" hidden>
@@ -66,6 +78,6 @@
     </details>
     <div id="undo" hidden><span></span><button class="btn ghost" id="undoBtn">↩ Annuler</button></div>
   </div>
-  <script type="module" src="admin.js?v=7"></script>
+  <script type="module" src="admin.js?v=8"></script>
 </body>
 </html>

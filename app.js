@@ -1,4 +1,4 @@
-import { FIREBASE_CONFIG } from './firebase-config.js?v=7';
+import { FIREBASE_CONFIG } from './firebase-config.js?v=8';
 
 export const ADMIN_PASSWORD = 'schrou';
 export const TEAM_COLORS = ['#00f0ff', '#ff2bd6', '#ffe600', '#39ff14'];
@@ -41,9 +41,14 @@ export function normalize(raw) {
     .sort((a, b) => a.ts - b.ts);
   const m = raw?.display?.mode;
   const displayMode = m === 'scores' || m === 'challenges' ? m : 'auto'; // vue de l'écran projeté : scores fixe, défis fixe ou alternance
+  // Défis ajoutés depuis l'admin (max : 0 = à l'infini)
+  const custom = Object.entries(raw?.customChallenges || {})
+    .map(([key, c]) => ({ id: 'x' + key, key, custom: true, text: String(c?.text || '').slice(0, 200), pts: Number(c?.pts) || 0, max: Number(c?.max) > 0 ? Math.round(Number(c.max)) : null, ts: Number(c?.ts) || 0 }))
+    .filter((c) => c.text)
+    .sort((a, b) => a.ts - b.ts);
   const sec = (v, def) => Math.min(300, Math.max(5, Math.round(Number(v)) || def));
   const scoresSec = sec(raw?.display?.scoresSec, 25), challengesSec = sec(raw?.display?.challengesSec, 15), wantedSec = sec(raw?.display?.wantedSec, 10); // durées de l'alternance
-  return { teams, people, validations, displayMode, scoresSec, challengesSec, wantedSec };
+  return { teams, people, validations, displayMode, scoresSec, challengesSec, wantedSec, custom };
 }
 
 const hasFirebase = () => /^https:\/\//.test(FIREBASE_CONFIG.databaseURL || '');

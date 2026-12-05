@@ -41,9 +41,9 @@ export const PLANNING = [
 export const RULES = 'Pour valider un défi : au moins 1 témoin, puis demander à AG ou Alex d\'ajouter les points.';
 
 // Calcule l'état de chaque défi à partir des validations enregistrées.
-export function challengeStatus(validations, people) {
+export function challengeStatus(validations, people, custom = []) {
   const names = Object.fromEntries(people.map((p) => [p.id, p.name]));
-  return CHALLENGES.map((c) => {
+  return [...CHALLENGES, ...custom].map((c) => {
     const vs = validations.filter((v) => v.challengeId === c.id);
     return {
       ...c,

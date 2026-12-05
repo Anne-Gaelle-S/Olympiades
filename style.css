@@ -179,6 +179,10 @@ body.guest { max-width: 680px; margin: 0 auto; padding: 0 12px 40px; }
 .durrow { display: flex; gap: 12px; padding: 6px 0; }
 .durrow label { flex: 1; display: flex; align-items: center; gap: 6px; color: var(--text); }
 .durrow input { width: 100%; min-width: 0; padding: 10px; border-radius: 10px; border: 2px solid var(--pink); background: #120a33; color: #fff; font: inherit; font-size: 18px; text-align: center; }
+.addch form { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 12px; }
+.addch input[type=text] { border-color: var(--pink); }
+.inf { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 16px; }
+.inf input { width: 22px; height: 22px; }
 .card.done { opacity: .6; }
 .btn:disabled { opacity: .5; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }

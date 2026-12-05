@@ -1,6 +1,6 @@
-import { connect, normalize } from './app.js?v=7';
-import { challengeStatus, RULES } from './challenges.js?v=7';
-import { renderChallengeList, renderPlanning } from './views.js?v=7';
+import { connect, normalize } from './app.js?v=8';
+import { challengeStatus, RULES } from './challenges.js?v=8';
+import { renderChallengeList, renderPlanning } from './views.js?v=8';
 
 const $ = (s) => document.querySelector(s);
 $('#rules').textContent = '📌 ' + RULES;
@@ -17,7 +17,7 @@ let prevCounts = null;
   const backend = await connect();
   backend.subscribe((raw) => {
     const s = normalize(raw);
-    const status = challengeStatus(s.validations, s.people);
+    const status = challengeStatus(s.validations, s.people, s.custom);
     const flash = new Set();
     if (prevCounts) status.forEach((c) => { if (c.count > (prevCounts[c.id] || 0)) flash.add(c.id); });
     prevCounts = Object.fromEntries(status.map((c) => [c.id, c.count]));

@@ -1,4 +1,4 @@
-import { PLANNING } from './challenges.js?v=7';
+import { PLANNING } from './challenges.js?v=8';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
